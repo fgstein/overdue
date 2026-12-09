@@ -8,7 +8,7 @@ import 'database.dart';
 /// [strategy] that only *adds* or *transforms* data (never drops user data),
 /// and add a migration test in `test/data/migration_test.dart`.
 abstract final class Migrations {
-  static const currentVersion = 5;
+  static const currentVersion = 6;
 
   static MigrationStrategy strategy(AppDatabase db) => MigrationStrategy(
     onCreate: (m) async {
@@ -35,6 +35,11 @@ abstract final class Migrations {
         // v5: chained tasks (start after another one is completed).
         await m.addColumn(db.tasks, db.tasks.afterTaskId);
         await m.createIndex(db.idxTasksAfter);
+      }
+      if (from < 6 && to >= 6) {
+        // v6: GitLab projects (synchronised topics).
+        await m.createTable(db.gitlabProjects);
+        await m.createIndex(db.idxGitlabProjectsRemote);
       }
     },
     beforeOpen: (details) async {

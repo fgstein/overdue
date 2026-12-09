@@ -12,6 +12,7 @@ import '../home_shell.dart';
 import '../widgets/task_tile.dart';
 import '../widgets/live_query.dart';
 import '../widgets/overlay_button.dart';
+import '../widgets/sync_indicator.dart';
 
 /// Global search with combinable filters.
 class TasksScreen extends StatefulWidget {
@@ -100,7 +101,7 @@ class _TasksScreenState extends State<TasksScreen> {
                 ],
               )
             : const Text('Tasks'),
-        actions: const [OverlayButton(), SizedBox(width: 4)],
+        actions: const [SyncIndicator(), OverlayButton(), SizedBox(width: 4)],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(108),
           child: Column(

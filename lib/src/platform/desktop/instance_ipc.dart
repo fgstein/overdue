@@ -84,6 +84,29 @@ class InstanceChannel {
     }
   }
 
+  /// Runs [body] while holding [role]'s lock, unless another process holds
+  /// it; returns false when skipped. The lock is released afterwards (also if
+  /// the process dies, by the OS).
+  static Future<bool> runExclusive(Directory baseDir, String role, Future<void> Function() body) async {
+    await Directory(p.join(baseDir.path, 'ipc')).create(recursive: true);
+    final raf = await lockOf(baseDir, role).open(mode: FileMode.append);
+    try {
+      try {
+        await raf.lock(FileLock.exclusive);
+      } on FileSystemException {
+        return false;
+      }
+      try {
+        await body();
+      } finally {
+        await raf.unlock();
+      }
+      return true;
+    } finally {
+      await raf.close();
+    }
+  }
+
   /// Delivers [cmd] to the inbox of [targetRole].
   static Future<void> send(Directory baseDir, String targetRole, IpcCommand cmd) async {
     final inbox = inboxOf(baseDir, targetRole);

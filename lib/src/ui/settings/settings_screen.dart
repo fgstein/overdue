@@ -11,6 +11,8 @@ import '../../services/activity_export.dart';
 import '../../services/backup_service.dart';
 import '../formatting.dart';
 import '../theme.dart';
+import '../widgets/sync_indicator.dart';
+import 'gitlab_settings_page.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key, required this.dataPath});
@@ -221,14 +223,45 @@ class SettingsScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                const _Header('Privacy & data'),
-                const ListTile(
-                  leading: Icon(Icons.wifi_off),
-                  title: Text('100% offline'),
-                  subtitle: Text(
-                    'Overdue never connects to the Internet: no accounts, sync, analytics, telemetry, '
-                    'crash reporting or ads. Links in descriptions open in your own browser only when you click them.',
+                if (s.sync != null) ...[
+                  const _Header('GitLab'),
+                  ListenableBuilder(
+                    listenable: s.sync!,
+                    builder: (context, _) => ListTile(
+                      leading: const Icon(Icons.cloud_sync_outlined),
+                      title: const Text('GitLab synchronisation'),
+                      subtitle: Text(
+                        s.sync!.enabled
+                            ? '${s.sync!.projects.map((p) => p.path).join(', ')} · ${syncSummary(s.sync!.status, s.today.value)}'
+                            : 'Off: synchronise topics with GitLab issues by adding a project',
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => GitLabSettingsPage.open(context),
+                    ),
                   ),
+                ],
+                const _Header('Privacy & data'),
+                ListenableBuilder(
+                  listenable: s.sync ?? st,
+                  builder: (context, _) => (s.sync?.enabled ?? false)
+                      ? ListTile(
+                          leading: const Icon(Icons.wifi_tethering),
+                          title: const Text('Offline, except GitLab synchronisation'),
+                          subtitle: Text(
+                            'Overdue only connects to your GitLab server (${s.sync!.host}) to synchronise topics. '
+                            'No accounts, analytics, telemetry, crash reporting or ads. Links in descriptions open '
+                            'in your own browser only when you click them.',
+                          ),
+                        )
+                      : const ListTile(
+                          leading: Icon(Icons.wifi_off),
+                          title: Text('100% offline'),
+                          subtitle: Text(
+                            'Overdue never connects to the Internet: no accounts, analytics, telemetry, '
+                            'crash reporting or ads. GitLab synchronisation is off. Links in descriptions open in '
+                            'your own browser only when you click them.',
+                          ),
+                        ),
                 ),
                 ListTile(
                   leading: const Icon(Icons.storage_outlined),

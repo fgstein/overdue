@@ -15,6 +15,10 @@ import '../platform/platform_integration.dart';
 import '../services/activity_export.dart';
 import '../services/backup_service.dart';
 import '../services/reminder_host.dart';
+import '../sync/certificates.dart';
+import '../sync/sync_service.dart';
+import '../sync/token_store.dart';
+import '../data/gitlab_repository.dart';
 
 /// Composition root: owns every long-lived service of a process.
 class AppServices {
@@ -24,8 +28,22 @@ class AppServices {
     required this.platform,
     required this.clock,
     required this.dataDir,
+    TokenStore? tokenStore,
+    GitLabClientFactory? gitLabClientFactory,
   }) : tasks = TaskRepository(db, clock: clock),
-       projects = ProjectRepository(db, clock: clock) {
+       projects = ProjectRepository(db, clock: clock),
+       gitlab = GitLabRepository(db, clock: clock) {
+    sync = platform.supportsGitLabSync
+        ? SyncService(
+            repo: gitlab,
+            settings: settings,
+            tokens: tokenStore ?? SecureTokenStore(),
+            certificates: CertificateStore(Directory(p.join(dataDir.path, 'certs'))),
+            createClient: gitLabClientFactory ?? defaultGitLabClient,
+            lock: platform.runSyncExclusive,
+            clock: clock,
+          )
+        : null;
     backups = BackupService(
       db: db,
       settings: settings,
@@ -56,6 +74,8 @@ class AppServices {
     required PlatformIntegration platform,
     Clock clock = const SystemClock(),
     Directory? dataDir,
+    TokenStore? tokenStore,
+    GitLabClientFactory? gitLabClientFactory,
   }) async {
     final settings = await AppSettings.load(db);
     return AppServices._(
@@ -64,6 +84,8 @@ class AppServices {
       platform: platform,
       clock: clock,
       dataDir: dataDir ?? Directory.systemTemp,
+      tokenStore: tokenStore,
+      gitLabClientFactory: gitLabClientFactory,
     );
   }
 
@@ -84,6 +106,11 @@ class AppServices {
   final Clock clock;
   final TaskRepository tasks;
   final ProjectRepository projects;
+  final GitLabRepository gitlab;
+
+  /// GitLab synchronisation; null where unsupported (Android). Without a
+  /// configured project it makes no network request at all.
+  late final SyncService? sync;
   late final AgendaService agenda;
   late final ReminderHost reminders;
 
@@ -131,6 +158,7 @@ class AppServices {
     if (initial != null) _openRequests.add(initial);
     unawaited(tasks.materializeAll());
     if (watchExternalChanges) startExternalChangeWatcher();
+    unawaited(sync?.start());
     if (platform.supportsGlobalHotkey) {
       void applyHotkey() => unawaited(platform.setGlobalHotkeyEnabled(settings.globalHotkeyEnabled));
       settings.addListener(applyHotkey);
@@ -183,6 +211,7 @@ class AppServices {
     _midnight?.cancel();
     _reminderStart?.cancel();
     _backupTimer?.cancel();
+    await sync?.close();
     await reminders.dispose();
     await platform.dispose();
     await db.close();

@@ -46,6 +46,13 @@ class DesktopIntegration extends PlatformIntegration {
 
   InstanceChannel? _notifier;
 
+  @override
+  bool get supportsGitLabSync => true;
+
+  /// The main window and the overlay may both try; one cycle at a time.
+  @override
+  Future<bool> runSyncExclusive(Future<void> Function() body) => InstanceChannel.runExclusive(dataDir, 'sync', body);
+
   late final GlobalHotkey _hotkey = GlobalHotkey(onGlobalHotkey);
 
   /// What Ctrl+Alt+N does in this process (main window: show quick add).

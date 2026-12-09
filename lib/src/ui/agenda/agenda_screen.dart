@@ -12,6 +12,7 @@ import '../formatting.dart';
 import '../theme.dart';
 import '../widgets/live_query.dart';
 import '../widgets/overlay_button.dart';
+import '../widgets/sync_indicator.dart';
 import '../widgets/task_tile.dart';
 import 'agenda_drop.dart';
 import 'agenda_view.dart';
@@ -193,6 +194,7 @@ class _AgendaScreenState extends State<AgendaScreen> {
                   ],
                 ),
               ),
+              const SyncIndicator(),
               const OverlayButton(),
               const SizedBox(width: 4),
             ],

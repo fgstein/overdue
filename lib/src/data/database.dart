@@ -151,6 +151,30 @@ class Postponements extends Table {
   IntColumn get archivedAt => integer().nullable()();
 }
 
+/// A GitLab project whose issues are synchronised as topics (see
+/// docs/specs/gitlab-sync.md). Added in schema v6.
+@DataClassName('GitLabProjectRow')
+@TableIndex(name: 'idx_gitlab_projects_remote', columns: {#host, #remoteId}, unique: true)
+class GitlabProjects extends Table {
+  IntColumn get id => integer().autoIncrement()();
+
+  /// Instance `host[:port]` (the key of its token and certificate).
+  TextColumn get host => text()();
+
+  /// GitLab's numeric project id: stable across renames and moves.
+  IntColumn get remoteId => integer()();
+
+  /// `group/project` and `Group / Project`, refreshed at each sync.
+  TextColumn get path => text()();
+  TextColumn get name => text()();
+  TextColumn get webUrl => text()();
+
+  /// Last successful synchronisation (UTC millis) and last error, if any.
+  IntColumn get lastSyncAt => integer().nullable()();
+  TextColumn get lastError => text().nullable()();
+  IntColumn get createdAt => integer()();
+}
+
 @DataClassName('SettingRow')
 class Settings extends Table {
   TextColumn get key => text()();
@@ -160,7 +184,9 @@ class Settings extends Table {
   Set<Column<Object>> get primaryKey => {key};
 }
 
-@DriftDatabase(tables: [Projects, Tasks, Occurrences, Reminders, ScheduledNotifications, Settings, Postponements])
+@DriftDatabase(
+  tables: [Projects, Tasks, Occurrences, Reminders, ScheduledNotifications, Settings, Postponements, GitlabProjects],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 

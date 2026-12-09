@@ -3264,6 +3264,466 @@ class PostponementsCompanion extends UpdateCompanion<PostponementRow> {
   }
 }
 
+class $GitlabProjectsTable extends GitlabProjects with TableInfo<$GitlabProjectsTable, GitLabProjectRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $GitlabProjectsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
+  );
+  static const VerificationMeta _hostMeta = const VerificationMeta('host');
+  @override
+  late final GeneratedColumn<String> host = GeneratedColumn<String>(
+    'host',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _remoteIdMeta = const VerificationMeta('remoteId');
+  @override
+  late final GeneratedColumn<int> remoteId = GeneratedColumn<int>(
+    'remote_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pathMeta = const VerificationMeta('path');
+  @override
+  late final GeneratedColumn<String> path = GeneratedColumn<String>(
+    'path',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _webUrlMeta = const VerificationMeta('webUrl');
+  @override
+  late final GeneratedColumn<String> webUrl = GeneratedColumn<String>(
+    'web_url',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lastSyncAtMeta = const VerificationMeta('lastSyncAt');
+  @override
+  late final GeneratedColumn<int> lastSyncAt = GeneratedColumn<int>(
+    'last_sync_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lastErrorMeta = const VerificationMeta('lastError');
+  @override
+  late final GeneratedColumn<String> lastError = GeneratedColumn<String>(
+    'last_error',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, host, remoteId, path, name, webUrl, lastSyncAt, lastError, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'gitlab_projects';
+  @override
+  VerificationContext validateIntegrity(Insertable<GitLabProjectRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('host')) {
+      context.handle(_hostMeta, host.isAcceptableOrUnknown(data['host']!, _hostMeta));
+    } else if (isInserting) {
+      context.missing(_hostMeta);
+    }
+    if (data.containsKey('remote_id')) {
+      context.handle(_remoteIdMeta, remoteId.isAcceptableOrUnknown(data['remote_id']!, _remoteIdMeta));
+    } else if (isInserting) {
+      context.missing(_remoteIdMeta);
+    }
+    if (data.containsKey('path')) {
+      context.handle(_pathMeta, path.isAcceptableOrUnknown(data['path']!, _pathMeta));
+    } else if (isInserting) {
+      context.missing(_pathMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(_nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('web_url')) {
+      context.handle(_webUrlMeta, webUrl.isAcceptableOrUnknown(data['web_url']!, _webUrlMeta));
+    } else if (isInserting) {
+      context.missing(_webUrlMeta);
+    }
+    if (data.containsKey('last_sync_at')) {
+      context.handle(_lastSyncAtMeta, lastSyncAt.isAcceptableOrUnknown(data['last_sync_at']!, _lastSyncAtMeta));
+    }
+    if (data.containsKey('last_error')) {
+      context.handle(_lastErrorMeta, lastError.isAcceptableOrUnknown(data['last_error']!, _lastErrorMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  GitLabProjectRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return GitLabProjectRow(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      host: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}host'])!,
+      remoteId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}remote_id'])!,
+      path: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}path'])!,
+      name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      webUrl: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}web_url'])!,
+      lastSyncAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}last_sync_at']),
+      lastError: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}last_error']),
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}created_at'])!,
+    );
+  }
+
+  @override
+  $GitlabProjectsTable createAlias(String alias) {
+    return $GitlabProjectsTable(attachedDatabase, alias);
+  }
+}
+
+class GitLabProjectRow extends DataClass implements Insertable<GitLabProjectRow> {
+  final int id;
+
+  /// Instance `host[:port]` (the key of its token and certificate).
+  final String host;
+
+  /// GitLab's numeric project id: stable across renames and moves.
+  final int remoteId;
+
+  /// `group/project` and `Group / Project`, refreshed at each sync.
+  final String path;
+  final String name;
+  final String webUrl;
+
+  /// Last successful synchronisation (UTC millis) and last error, if any.
+  final int? lastSyncAt;
+  final String? lastError;
+  final int createdAt;
+  const GitLabProjectRow({
+    required this.id,
+    required this.host,
+    required this.remoteId,
+    required this.path,
+    required this.name,
+    required this.webUrl,
+    this.lastSyncAt,
+    this.lastError,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['host'] = Variable<String>(host);
+    map['remote_id'] = Variable<int>(remoteId);
+    map['path'] = Variable<String>(path);
+    map['name'] = Variable<String>(name);
+    map['web_url'] = Variable<String>(webUrl);
+    if (!nullToAbsent || lastSyncAt != null) {
+      map['last_sync_at'] = Variable<int>(lastSyncAt);
+    }
+    if (!nullToAbsent || lastError != null) {
+      map['last_error'] = Variable<String>(lastError);
+    }
+    map['created_at'] = Variable<int>(createdAt);
+    return map;
+  }
+
+  GitlabProjectsCompanion toCompanion(bool nullToAbsent) {
+    return GitlabProjectsCompanion(
+      id: Value(id),
+      host: Value(host),
+      remoteId: Value(remoteId),
+      path: Value(path),
+      name: Value(name),
+      webUrl: Value(webUrl),
+      lastSyncAt: lastSyncAt == null && nullToAbsent ? const Value.absent() : Value(lastSyncAt),
+      lastError: lastError == null && nullToAbsent ? const Value.absent() : Value(lastError),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory GitLabProjectRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return GitLabProjectRow(
+      id: serializer.fromJson<int>(json['id']),
+      host: serializer.fromJson<String>(json['host']),
+      remoteId: serializer.fromJson<int>(json['remoteId']),
+      path: serializer.fromJson<String>(json['path']),
+      name: serializer.fromJson<String>(json['name']),
+      webUrl: serializer.fromJson<String>(json['webUrl']),
+      lastSyncAt: serializer.fromJson<int?>(json['lastSyncAt']),
+      lastError: serializer.fromJson<String?>(json['lastError']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'host': serializer.toJson<String>(host),
+      'remoteId': serializer.toJson<int>(remoteId),
+      'path': serializer.toJson<String>(path),
+      'name': serializer.toJson<String>(name),
+      'webUrl': serializer.toJson<String>(webUrl),
+      'lastSyncAt': serializer.toJson<int?>(lastSyncAt),
+      'lastError': serializer.toJson<String?>(lastError),
+      'createdAt': serializer.toJson<int>(createdAt),
+    };
+  }
+
+  GitLabProjectRow copyWith({
+    int? id,
+    String? host,
+    int? remoteId,
+    String? path,
+    String? name,
+    String? webUrl,
+    Value<int?> lastSyncAt = const Value.absent(),
+    Value<String?> lastError = const Value.absent(),
+    int? createdAt,
+  }) => GitLabProjectRow(
+    id: id ?? this.id,
+    host: host ?? this.host,
+    remoteId: remoteId ?? this.remoteId,
+    path: path ?? this.path,
+    name: name ?? this.name,
+    webUrl: webUrl ?? this.webUrl,
+    lastSyncAt: lastSyncAt.present ? lastSyncAt.value : this.lastSyncAt,
+    lastError: lastError.present ? lastError.value : this.lastError,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  GitLabProjectRow copyWithCompanion(GitlabProjectsCompanion data) {
+    return GitLabProjectRow(
+      id: data.id.present ? data.id.value : this.id,
+      host: data.host.present ? data.host.value : this.host,
+      remoteId: data.remoteId.present ? data.remoteId.value : this.remoteId,
+      path: data.path.present ? data.path.value : this.path,
+      name: data.name.present ? data.name.value : this.name,
+      webUrl: data.webUrl.present ? data.webUrl.value : this.webUrl,
+      lastSyncAt: data.lastSyncAt.present ? data.lastSyncAt.value : this.lastSyncAt,
+      lastError: data.lastError.present ? data.lastError.value : this.lastError,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GitLabProjectRow(')
+          ..write('id: $id, ')
+          ..write('host: $host, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('path: $path, ')
+          ..write('name: $name, ')
+          ..write('webUrl: $webUrl, ')
+          ..write('lastSyncAt: $lastSyncAt, ')
+          ..write('lastError: $lastError, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, host, remoteId, path, name, webUrl, lastSyncAt, lastError, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is GitLabProjectRow &&
+          other.id == this.id &&
+          other.host == this.host &&
+          other.remoteId == this.remoteId &&
+          other.path == this.path &&
+          other.name == this.name &&
+          other.webUrl == this.webUrl &&
+          other.lastSyncAt == this.lastSyncAt &&
+          other.lastError == this.lastError &&
+          other.createdAt == this.createdAt);
+}
+
+class GitlabProjectsCompanion extends UpdateCompanion<GitLabProjectRow> {
+  final Value<int> id;
+  final Value<String> host;
+  final Value<int> remoteId;
+  final Value<String> path;
+  final Value<String> name;
+  final Value<String> webUrl;
+  final Value<int?> lastSyncAt;
+  final Value<String?> lastError;
+  final Value<int> createdAt;
+  const GitlabProjectsCompanion({
+    this.id = const Value.absent(),
+    this.host = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.path = const Value.absent(),
+    this.name = const Value.absent(),
+    this.webUrl = const Value.absent(),
+    this.lastSyncAt = const Value.absent(),
+    this.lastError = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  GitlabProjectsCompanion.insert({
+    this.id = const Value.absent(),
+    required String host,
+    required int remoteId,
+    required String path,
+    required String name,
+    required String webUrl,
+    this.lastSyncAt = const Value.absent(),
+    this.lastError = const Value.absent(),
+    required int createdAt,
+  }) : host = Value(host),
+       remoteId = Value(remoteId),
+       path = Value(path),
+       name = Value(name),
+       webUrl = Value(webUrl),
+       createdAt = Value(createdAt);
+  static Insertable<GitLabProjectRow> custom({
+    Expression<int>? id,
+    Expression<String>? host,
+    Expression<int>? remoteId,
+    Expression<String>? path,
+    Expression<String>? name,
+    Expression<String>? webUrl,
+    Expression<int>? lastSyncAt,
+    Expression<String>? lastError,
+    Expression<int>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (host != null) 'host': host,
+      if (remoteId != null) 'remote_id': remoteId,
+      if (path != null) 'path': path,
+      if (name != null) 'name': name,
+      if (webUrl != null) 'web_url': webUrl,
+      if (lastSyncAt != null) 'last_sync_at': lastSyncAt,
+      if (lastError != null) 'last_error': lastError,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  GitlabProjectsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? host,
+    Value<int>? remoteId,
+    Value<String>? path,
+    Value<String>? name,
+    Value<String>? webUrl,
+    Value<int?>? lastSyncAt,
+    Value<String?>? lastError,
+    Value<int>? createdAt,
+  }) {
+    return GitlabProjectsCompanion(
+      id: id ?? this.id,
+      host: host ?? this.host,
+      remoteId: remoteId ?? this.remoteId,
+      path: path ?? this.path,
+      name: name ?? this.name,
+      webUrl: webUrl ?? this.webUrl,
+      lastSyncAt: lastSyncAt ?? this.lastSyncAt,
+      lastError: lastError ?? this.lastError,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (host.present) {
+      map['host'] = Variable<String>(host.value);
+    }
+    if (remoteId.present) {
+      map['remote_id'] = Variable<int>(remoteId.value);
+    }
+    if (path.present) {
+      map['path'] = Variable<String>(path.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (webUrl.present) {
+      map['web_url'] = Variable<String>(webUrl.value);
+    }
+    if (lastSyncAt.present) {
+      map['last_sync_at'] = Variable<int>(lastSyncAt.value);
+    }
+    if (lastError.present) {
+      map['last_error'] = Variable<String>(lastError.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GitlabProjectsCompanion(')
+          ..write('id: $id, ')
+          ..write('host: $host, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('path: $path, ')
+          ..write('name: $name, ')
+          ..write('webUrl: $webUrl, ')
+          ..write('lastSyncAt: $lastSyncAt, ')
+          ..write('lastError: $lastError, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3274,6 +3734,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ScheduledNotificationsTable scheduledNotifications = $ScheduledNotificationsTable(this);
   late final $SettingsTable settings = $SettingsTable(this);
   late final $PostponementsTable postponements = $PostponementsTable(this);
+  late final $GitlabProjectsTable gitlabProjects = $GitlabProjectsTable(this);
   late final Index idxTasksStatusDue = Index(
     'idx_tasks_status_due',
     'CREATE INDEX idx_tasks_status_due ON tasks (status, due_date)',
@@ -3317,6 +3778,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_postponements_created',
     'CREATE INDEX idx_postponements_created ON postponements (created_at)',
   );
+  late final Index idxGitlabProjectsRemote = Index(
+    'idx_gitlab_projects_remote',
+    'CREATE UNIQUE INDEX idx_gitlab_projects_remote ON gitlab_projects (host, remote_id)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables => allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
@@ -3328,6 +3793,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     scheduledNotifications,
     settings,
     postponements,
+    gitlabProjects,
     idxTasksStatusDue,
     idxTasksParent,
     idxTasksProject,
@@ -3341,6 +3807,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxSchedFire,
     idxSchedKey,
     idxPostponementsCreated,
+    idxGitlabProjectsRemote,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -5639,6 +6106,217 @@ typedef $$PostponementsTableProcessedTableManager =
       PostponementRow,
       PrefetchHooks Function({bool taskId})
     >;
+typedef $$GitlabProjectsTableCreateCompanionBuilder = GitlabProjectsCompanion Function({
+  Value<int> id,
+  required String host,
+  required int remoteId,
+  required String path,
+  required String name,
+  required String webUrl,
+  Value<int?> lastSyncAt,
+  Value<String?> lastError,
+  required int createdAt,
+});
+typedef $$GitlabProjectsTableUpdateCompanionBuilder = GitlabProjectsCompanion Function({
+  Value<int> id,
+  Value<String> host,
+  Value<int> remoteId,
+  Value<String> path,
+  Value<String> name,
+  Value<String> webUrl,
+  Value<int?> lastSyncAt,
+  Value<String?> lastError,
+  Value<int> createdAt,
+});
+
+class $$GitlabProjectsTableFilterComposer extends Composer<_$AppDatabase, $GitlabProjectsTable> {
+  $$GitlabProjectsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get host => $composableBuilder(column: $table.host, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get remoteId =>
+      $composableBuilder(column: $table.remoteId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get path => $composableBuilder(column: $table.path, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get name => $composableBuilder(column: $table.name, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get webUrl =>
+      $composableBuilder(column: $table.webUrl, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get lastSyncAt =>
+      $composableBuilder(column: $table.lastSyncAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get lastError =>
+      $composableBuilder(column: $table.lastError, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$GitlabProjectsTableOrderingComposer extends Composer<_$AppDatabase, $GitlabProjectsTable> {
+  $$GitlabProjectsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get host =>
+      $composableBuilder(column: $table.host, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get remoteId =>
+      $composableBuilder(column: $table.remoteId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get path =>
+      $composableBuilder(column: $table.path, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get webUrl =>
+      $composableBuilder(column: $table.webUrl, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get lastSyncAt =>
+      $composableBuilder(column: $table.lastSyncAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get lastError =>
+      $composableBuilder(column: $table.lastError, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$GitlabProjectsTableAnnotationComposer extends Composer<_$AppDatabase, $GitlabProjectsTable> {
+  $$GitlabProjectsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get host => $composableBuilder(column: $table.host, builder: (column) => column);
+
+  GeneratedColumn<int> get remoteId => $composableBuilder(column: $table.remoteId, builder: (column) => column);
+
+  GeneratedColumn<String> get path => $composableBuilder(column: $table.path, builder: (column) => column);
+
+  GeneratedColumn<String> get name => $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get webUrl => $composableBuilder(column: $table.webUrl, builder: (column) => column);
+
+  GeneratedColumn<int> get lastSyncAt => $composableBuilder(column: $table.lastSyncAt, builder: (column) => column);
+
+  GeneratedColumn<String> get lastError => $composableBuilder(column: $table.lastError, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$GitlabProjectsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $GitlabProjectsTable,
+          GitLabProjectRow,
+          $$GitlabProjectsTableFilterComposer,
+          $$GitlabProjectsTableOrderingComposer,
+          $$GitlabProjectsTableAnnotationComposer,
+          $$GitlabProjectsTableCreateCompanionBuilder,
+          $$GitlabProjectsTableUpdateCompanionBuilder,
+          (GitLabProjectRow, BaseReferences<_$AppDatabase, $GitlabProjectsTable, GitLabProjectRow>),
+          GitLabProjectRow,
+          PrefetchHooks Function()
+        > {
+  $$GitlabProjectsTableTableManager(_$AppDatabase db, $GitlabProjectsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$GitlabProjectsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$GitlabProjectsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$GitlabProjectsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> host = const Value.absent(),
+                Value<int> remoteId = const Value.absent(),
+                Value<String> path = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> webUrl = const Value.absent(),
+                Value<int?> lastSyncAt = const Value.absent(),
+                Value<String?> lastError = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+              }) => GitlabProjectsCompanion(
+                id: id,
+                host: host,
+                remoteId: remoteId,
+                path: path,
+                name: name,
+                webUrl: webUrl,
+                lastSyncAt: lastSyncAt,
+                lastError: lastError,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String host,
+                required int remoteId,
+                required String path,
+                required String name,
+                required String webUrl,
+                Value<int?> lastSyncAt = const Value.absent(),
+                Value<String?> lastError = const Value.absent(),
+                required int createdAt,
+              }) => GitlabProjectsCompanion.insert(
+                id: id,
+                host: host,
+                remoteId: remoteId,
+                path: path,
+                name: name,
+                webUrl: webUrl,
+                lastSyncAt: lastSyncAt,
+                lastError: lastError,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$GitlabProjectsTable, GitLabProjectRow>(table),
+                  BaseReferences<_$AppDatabase, $GitlabProjectsTable, GitLabProjectRow>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$GitlabProjectsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $GitlabProjectsTable,
+      GitLabProjectRow,
+      $$GitlabProjectsTableFilterComposer,
+      $$GitlabProjectsTableOrderingComposer,
+      $$GitlabProjectsTableAnnotationComposer,
+      $$GitlabProjectsTableCreateCompanionBuilder,
+      $$GitlabProjectsTableUpdateCompanionBuilder,
+      (GitLabProjectRow, BaseReferences<_$AppDatabase, $GitlabProjectsTable, GitLabProjectRow>),
+      GitLabProjectRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -5651,4 +6329,5 @@ class $AppDatabaseManager {
       $$ScheduledNotificationsTableTableManager(_db, _db.scheduledNotifications);
   $$SettingsTableTableManager get settings => $$SettingsTableTableManager(_db, _db.settings);
   $$PostponementsTableTableManager get postponements => $$PostponementsTableTableManager(_db, _db.postponements);
+  $$GitlabProjectsTableTableManager get gitlabProjects => $$GitlabProjectsTableTableManager(_db, _db.gitlabProjects);
 }

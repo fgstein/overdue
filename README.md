@@ -1,9 +1,10 @@
 # Overdue
 
-A fast, fully offline task manager for **Windows, Ubuntu/Linux and Android**, built with Flutter.
+A fast, offline-first task manager for **Windows, Ubuntu/Linux and Android**, built with Flutter.
 
-- **100% offline.** No accounts, sync, cloud, analytics, telemetry, crash reporting or ads. The app makes no
-  network requests; the Android release manifest explicitly removes the `INTERNET` permission.
+- **Offline by default.** No accounts, cloud, analytics, telemetry, crash reporting or ads. Until you configure the
+  optional GitLab synchronisation (desktop only), the app makes no network requests; with it, it connects to your
+  GitLab server only. The Android release manifest explicitly removes the `INTERNET` permission.
 - **Local data only.** One SQLite database in the per-user application data directory. No admin/root rights.
 - **One code base.** Domain logic, database, recurrence engine, agenda, search and almost all UI are shared;
   platform features sit behind a single interface.
@@ -35,6 +36,7 @@ A fast, fully offline task manager for **Windows, Ubuntu/Linux and Android**, bu
 | Drag and drop | Desktop: in the agenda, drag to reorder tasks within a day (the order is remembered) or onto another day to change its due date; drag onto a project (a drop bar appears), a project column, or a day of the mini calendar. |
 | Follow-up | *Close + follow-up tomorrow* (right-click in the app or the overlay): completes the task and creates “[FU] title” for the next working day (tomorrow, or Monday from Friday or the weekend) in the same project. |
 | Activity export | Optional (*Settings → Activity export*): a small YAML file per month or week with the tasks completed, postponed and created, written to a folder you choose when the period ends; *Export now* writes the current period so far. |
+| GitLab (desktop, in progress) | *Settings → GitLab*: paste the address of a project to synchronise its issues as **topics** (see `docs/specs/gitlab-sync.md`). Step 1 is in: projects, access token, certificate of an internal authority, note identifier, interval, and a sync indicator next to the overlay button (synchronised / synchronising / offline / error, click for details and *Synchronise now*). The token lives in the system keychain (Windows: DPAPI; Linux: Secret Service via libsecret, else memory only), never in the database or backups. |
 | Backups | Daily automatic copy of the database (default *Documents/Overdue backups*, 30 kept), *Back up now*, and *Restore* (a safety copy of the current data is made first). |
 
 Keyboard (desktop): `Ctrl+Alt+N` new task from anywhere (Windows global shortcut; on Linux bind a system shortcut to `overdue --new-task`), `Ctrl+N` new task, `Ctrl+Enter` saves (new-task dialog and editor, also from description fields), `Ctrl+F` search,
@@ -46,8 +48,8 @@ Requires Flutter 3.47+ (Dart 3.13+).
 
 ```sh
 flutter pub get
-flutter test                      # 155 tests: domain, database, reminders, migrations, UI, privacy
-flutter build linux --release     # Ubuntu: needs clang, cmake, ninja, libgtk-3-dev
+flutter test                      # 194 tests: domain, database, reminders, migrations, sync, UI, privacy
+flutter build linux --release     # Ubuntu: needs clang, cmake, ninja, libgtk-3-dev, libsecret-1-dev
 flutter build windows --release   # on Windows with Visual Studio (Desktop C++)
 flutter build apk --release       # Android SDK + NDK
 ```
@@ -95,6 +97,8 @@ lib/
   src/data/                     Drift schema, migrations, repositories, live agenda service, settings
   src/services/notifications/   ReminderPlanner (pure), NotificationReconciler, gateways, payloads
   src/services/reminder_host.dart  owns reminder delivery for the process
+  src/sync/                     optional GitLab synchronisation: client (the only network code), token store,
+                                certificates, SyncService
   src/platform/                 PlatformIntegration + Android / desktop / headless implementations
   src/app/                      composition root (AppServices) and root widget
   src/ui/                       screens and widgets (agenda, tasks, projects, editor, settings, overlay)

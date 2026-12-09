@@ -54,6 +54,7 @@ class _OverdueAppState extends State<OverdueApp> with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed) {
       // Timezone, date or alarms may have changed while in background.
       s.refreshDay();
+      s.sync?.resumed();
       s.reminders.scheduleReconcile();
     }
   }

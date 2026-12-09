@@ -34,6 +34,16 @@ abstract class PlatformIntegration {
   /// main window and an overlay process). Returns whether this one does.
   Future<bool> tryAcquireReminderHost() async => true;
 
+  /// GitLab synchronisation (desktop only; see docs/specs/gitlab-sync.md).
+  bool get supportsGitLabSync => false;
+
+  /// Runs one synchronisation cycle unless another process of the app is
+  /// running one; returns false when skipped.
+  Future<bool> runSyncExclusive(Future<void> Function() body) async {
+    await body();
+    return true;
+  }
+
   /// Starts platform channels / IPC. Called once after the first frame.
   Future<void> start();
 
@@ -81,8 +91,10 @@ abstract class PlatformIntegration {
 
 /// Used in tests and on platforms without native integration.
 class HeadlessIntegration extends PlatformIntegration {
-  HeadlessIntegration({NotificationGateway? gateway}) : _gateway = gateway;
+  HeadlessIntegration({NotificationGateway? gateway, this.supportsGitLabSync = false}) : _gateway = gateway;
   final NotificationGateway? _gateway;
+  @override
+  final bool supportsGitLabSync;
   final _open = StreamController<int>.broadcast();
   final _add = StreamController<LocalDate?>.broadcast();
 

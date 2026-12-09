@@ -95,6 +95,78 @@ class AppSettings extends ChangeNotifier {
   bool get globalHotkeyEnabled => _bool('hotkey.enabled', true);
   set globalHotkeyEnabled(bool v) => unawaited(_set('hotkey.enabled', v ? '1' : '0'));
 
+  // --- GitLab synchronisation (docs/specs/gitlab-sync.md). The access token
+  // is never stored here: see TokenStore.
+
+  String? _str(String k) => switch (_values[k]) {
+    null || '' => null,
+    final v => v,
+  };
+
+  /// Username of the token's owner, refreshed at each synchronisation.
+  String? get gitlabUsername => _str('gitlab.username');
+  set gitlabUsername(String? v) => unawaited(_set('gitlab.username', v ?? ''));
+
+  /// Identifier written in action notes ("Action @userid : ..."); null = [gitlabUsername].
+  String? get gitlabNoteUserSetting => _str('gitlab.noteUser');
+  set gitlabNoteUserSetting(String? v) =>
+      unawaited(_set('gitlab.noteUser', v?.trim().replaceFirst(RegExp('^@'), '') ?? ''));
+  String? get gitlabNoteUser => gitlabNoteUserSetting ?? gitlabUsername;
+
+  /// Project (gitlab_projects.id) for topics created in Overdue.
+  int? get gitlabDefaultProject => int.tryParse(_values['gitlab.defaultProject'] ?? '');
+  set gitlabDefaultProject(int? v) => unawaited(_set('gitlab.defaultProject', v == null ? '' : '$v'));
+
+  /// Minutes between two automatic synchronisations.
+  int get gitlabSyncMinutes => _int('gitlab.syncMinutes', 5);
+  set gitlabSyncMinutes(int v) => unawaited(_set('gitlab.syncMinutes', '$v'));
+
+  /// Token metadata (not the token): expiry (YYYY-MM-DD, '' = never or
+  /// unknown) and whether it has the `api` scope ('' = unknown).
+  String? get gitlabTokenExpires => _str('gitlab.tokenExpires');
+  bool? get gitlabTokenCanWrite => switch (_values['gitlab.tokenCanWrite']) {
+    '1' => true,
+    '0' => false,
+    _ => null,
+  };
+  Future<void> setGitlabTokenInfo({String? expires, bool? canWrite}) async {
+    await _set('gitlab.tokenExpires', expires ?? '');
+    await _set('gitlab.tokenCanWrite', canWrite == null ? '' : (canWrite ? '1' : '0'));
+  }
+
+  /// Outcome of the last synchronisation, shared by the main window and the
+  /// overlay (whichever ran it): last success (UTC millis), last attempt, and
+  /// the error of the last attempt as "kind|message" ('' = none).
+  int? get gitlabLastSyncAt => int.tryParse(_values['gitlab.lastSyncAt'] ?? '');
+  int? get gitlabLastAttemptAt => int.tryParse(_values['gitlab.lastAttemptAt'] ?? '');
+  String? get gitlabError => _str('gitlab.error');
+
+  /// Set after a 401: automatic synchronisation stops until the token is
+  /// replaced or the user asks to synchronise.
+  bool get gitlabSuspended => _bool('gitlab.suspended', false);
+
+  Future<void> recordGitlabAttempt(int at, {String? error, bool success = false, bool? suspended}) async {
+    await _set('gitlab.lastAttemptAt', '$at');
+    if (success) await _set('gitlab.lastSyncAt', '$at');
+    await _set('gitlab.error', error ?? '');
+    if (suspended != null) await _set('gitlab.suspended', suspended ? '1' : '0');
+  }
+
+  Future<void> clearGitlabState() async {
+    for (final k in [
+      'gitlab.lastSyncAt',
+      'gitlab.lastAttemptAt',
+      'gitlab.error',
+      'gitlab.suspended',
+      'gitlab.username',
+      'gitlab.defaultProject',
+      'gitlab.tokenExpires',
+      'gitlab.tokenCanWrite',
+    ]) {
+      await _set(k, '');
+    }
+  }
+
   /// One-time upgrade: the overlay became "on by default" (it used to be
   /// switched off when closed), so turn it back on once for existing users.
   Future<void> upgradeOverlayDefault() async {

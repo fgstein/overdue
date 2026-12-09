@@ -16,6 +16,7 @@ import '../tasks/tasks_screen.dart';
 import '../theme.dart';
 import '../widgets/live_query.dart';
 import '../widgets/overlay_button.dart';
+import '../widgets/sync_indicator.dart';
 import '../widgets/task_chain.dart';
 import '../widgets/task_drag.dart';
 
@@ -34,7 +35,10 @@ class ProjectsScreen extends StatelessWidget {
         icon: const Icon(Icons.create_new_folder_outlined),
         label: const Text('New project'),
       ),
-      appBar: AppBar(title: const Text('Projects'), actions: const [OverlayButton(), SizedBox(width: 4)]),
+      appBar: AppBar(
+        title: const Text('Projects'),
+        actions: const [SyncIndicator(), OverlayButton(), SizedBox(width: 4)],
+      ),
       body: const _SwimlaneBoard(),
     );
   }

@@ -11,6 +11,7 @@ import '../formatting.dart';
 import '../widgets/day_mosaic.dart';
 import '../widgets/live_query.dart';
 import '../widgets/overlay_button.dart';
+import '../widgets/sync_indicator.dart';
 import '../widgets/task_drag.dart';
 
 /// Month calendar: one square per day holding a mosaic of the day's tasks in
@@ -72,6 +73,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   );
                 },
               ),
+              const SyncIndicator(),
               const OverlayButton(),
               const SizedBox(width: 4),
             ],

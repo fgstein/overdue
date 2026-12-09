@@ -1,6 +1,6 @@
 # Spécification — Sujets synchronisés avec GitLab
 
-Statut : **validé pour l'étape 1** (décisions en §13) · Version cible : 1.4 / 2.0 · Dernière mise à jour : 09/12/2026
+Statut : **étape 1 livrée** (décisions en §13, notes de réalisation en §14) · Version cible : 1.4 / 2.0 · Dernière mise à jour : 09/12/2026
 
 ## 1. Objectif
 
@@ -330,7 +330,7 @@ Si le jeton expire dans moins de 7 jours, l'indicateur passe en avertissement.
 
   | Plateforme | Coffre utilisé |
   |---|---|
-  | Windows | Gestionnaire d'identification, chiffré avec DPAPI |
+  | Windows | Fichier chiffré avec DPAPI pour l'utilisateur Windows courant |
   | Linux | Secret Service (GNOME Keyring / KWallet), via libsecret |
 
   - La clé de stockage est `gitlab-token:<host>`.
@@ -436,3 +436,24 @@ lib/src/ui/widgets/sync_indicator.dart
 | Instance | Auto-hébergée, jeton personnel, AC interne gérée (§8.1) |
 | Activation | Dès qu'un projet est configuré |
 | Plateformes | Windows et Linux ; Android non maintenu, sans synchro |
+
+## 14. Notes de réalisation
+
+### Étape 1 (livrée)
+
+- **Code** : `lib/src/sync/` (`gitlab/gitlab_client.dart` est le seul fichier réseau, `gitlab/project_url.dart`,
+  `certificates.dart`, `token_store.dart`, `sync_service.dart`), `lib/src/data/gitlab_repository.dart`,
+  `lib/src/ui/settings/gitlab_settings_page.dart`, `lib/src/ui/widgets/sync_indicator.dart`. Schéma v6 : table
+  `gitlab_projects`.
+- **L'interface est en anglais**, comme le reste de l'app. Le format des notes (`Action @userid : …`) reste celui
+  décidé.
+- **Un cycle de l'étape 1** vérifie le jeton (`/user`, `/personal_access_tokens/self`) et rafraîchit chaque projet
+  (renommage, accès perdu). Les sujets arrivent à l'étape 2.
+- **Verrou** : chaque cycle prend le verrou de fichier `ipc/sync.lock`. La fenêtre principale et l'overlay ont
+  chacun leur minuterie, et le résultat est stocké dans la base, donc les deux affichent le même état.
+- **Proxy** : les variables d'environnement `https_proxy` / `no_proxy` sont respectées.
+- **Certificats** : le message d'erreur TLS nomme le certificat présenté par le serveur et son émetteur, pour savoir
+  quelle autorité importer.
+- **Vérifié sur la build Linux** face à un faux serveur GitLab HTTPS local : erreur de certificat, import de
+  l'autorité, ajout du projet, jeton dans GNOME Keyring (absent en clair du disque) et conservé après redémarrage,
+  passage hors ligne, jeton manquant.
