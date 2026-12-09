@@ -1,6 +1,6 @@
 # Spécification — Sujets synchronisés avec GitLab
 
-Statut : **brouillon, en discussion** · Version cible : 1.4 / 2.0 · Dernière mise à jour : 09/12/2026
+Statut : **validé pour l'étape 1** (décisions en §13) · Version cible : 1.4 / 2.0 · Dernière mise à jour : 09/12/2026
 
 ## 1. Objectif
 
@@ -19,7 +19,11 @@ Principes :
 - **La synchronisation est optionnelle.** Sans projet GitLab configuré, Overdue reste 100 % hors ligne, comme
   aujourd'hui. Elle s'active dès qu'on ajoute l'adresse d'un projet.
 
-Hors périmètre (pour l'instant) : synchroniser les actions entre appareils, le lien entre projets Overdue et projets
+Plateformes : **Windows et Linux uniquement**. La version Android n'est plus maintenue ; elle n'aura pas la
+synchro et son manifeste reste inchangé (sans permission `INTERNET`).
+
+Hors périmètre (pour l'instant) : synchroniser les actions entre appareils, la modification des labels depuis
+Overdue, le lien entre projets Overdue et projets
 GitLab (les deux notions restent **indépendantes**), les webhooks.
 
 ## 2. Modèle
@@ -32,7 +36,7 @@ Projet GitLab configuré 1 ── N  Sujet (= issue)  1 ── N  Action (= tâc
 | | Sujet | Action |
 |---|---|---|
 | Source de vérité | GitLab (avec un cache local modifiable) | SQLite local |
-| Champs synchronisés | titre, description, état ouvert/fermé, labels | aucun ; seulement une note publiée dans l'issue (§6) |
+| Champs synchronisés | titre, description, état ouvert/fermé (dans les deux sens) ; labels, auteur, assignés (lecture seule, GitLab → Overdue) | aucun ; seulement une note publiée dans l'issue (§6) |
 | Dates | aucune | échéance, heure, récurrence, rappels… (inchangés) |
 | Créé depuis | GitLab **ou** Overdue | Overdue |
 
@@ -41,7 +45,7 @@ Projet GitLab configuré 1 ── N  Sujet (= issue)  1 ── N  Action (= tâc
 - **Une issue fermée dans GitLab** ferme le sujet. Les actions liées encore ouvertes **sont conservées** et prennent
   un badge « sujet fermé ».
 - Chaque action liée est **publique**, c'est-à-dire publiée dans l'issue, ou **privée**, c'est-à-dire liée localement
-  seulement. Ce choix se fait action par action, avec une valeur par défaut réglable (voir les questions ouvertes).
+  seulement. Ce choix se fait action par action. **Par défaut, une action liée est publique.**
 
 ## 3. Configuration
 
@@ -50,15 +54,19 @@ Projet GitLab configuré 1 ── N  Sujet (= issue)  1 ── N  Action (= tâc
 1. **Ajouter un projet** : on colle l'URL du projet (`https://gitlab.exemple.fr/groupe/sous-groupe/projet`).
    - Overdue en déduit l'instance (`https://gitlab.exemple.fr`) et le chemin du projet.
    - Si aucun jeton n'est enregistré pour cette instance, Overdue en demande un (voir §8).
-   - Overdue vérifie ensuite l'accès : `GET /api/v4/user` (ce qui donne `username`, utilisé pour `@userid`), puis
+   - Overdue vérifie ensuite l'accès : `GET /api/v4/user` (ce qui donne `username`, proposé comme valeur
+     initiale de l'identifiant des notes, voir le point 5), puis
      `GET /api/v4/projects/:chemin-encodé`. En cas d'échec, l'ajout est refusé avec un message clair.
    - **La synchro est active dès le premier projet ajouté** : un import initial démarre aussitôt.
 2. **La liste des projets** affiche, pour chacun : son chemin, son état de synchro, l'heure de la dernière synchro, et
    un bouton *Retirer*.
 3. **Projet par défaut**, utilisé pour les sujets créés dans Overdue.
 4. **Jeton** : *Remplacer*, *Supprimer* et sa date d'expiration (§8).
-5. **Visibilité par défaut des actions liées** : publique ou privée.
-6. **Intervalle de synchro** : 5 minutes par défaut.
+5. **Identifiant affiché dans les notes** (`@userid`) : pré-rempli avec le `username` du propriétaire du jeton,
+   modifiable. La note reste signée par le propriétaire du jeton ; si l'identifiant désigne quelqu'un d'autre, cette
+   personne est mentionnée (et notifiée) à la création de chaque note.
+6. **Certificat d'autorité** de l'instance (§8.1).
+7. **Intervalle de synchro** : 5 minutes par défaut.
 
 **Retirer un projet** : ses sujets restent en local, marqués *détachés*, en lecture seule et plus synchronisés. Les
 actions liées gardent leur lien. Réajouter le projet les rattache de nouveau.
@@ -92,11 +100,11 @@ topics
   iid                 int?      -- numéro #42 dans le projet
   title, description  text
   state               int       -- ouvert / fermé
-  labels              text      -- JSON ["bug","backend"]
+  labels              text      -- JSON ["bug","backend"], lecture seule
   web_url             text?
   author, assignees   text?     -- usernames (affichage)
   remote_updated_at   int?      -- updated_at GitLab connu lors de la dernière synchro
-  base                text?     -- instantané JSON {title, description, state, labels} au moment de la dernière
+  base                text?     -- instantané JSON {title, description, state} au moment de la dernière
                                 --  synchro réussie : sert de base à la fusion à trois versions (§7.4)
   dirty               int       -- masque des champs modifiés en local depuis cette base
   sync_state          int       -- synced / pending / error / conflict / deleted_remote / detached
@@ -154,11 +162,17 @@ Un nouvel onglet dans `home_shell`, raccourci `Ctrl+6`. Il n'apparaît que si au
 - **Nouveau sujet** : titre, description en Markdown, projet (le projet par défaut est présélectionné). Le sujet
   existe tout de suite en local, avec le badge ⏳ jusqu'à la création de l'issue.
 
+**Sujets fermés.** Toutes les issues sont importées, y compris les fermées. Les sujets fermés sont rangés comme les
+tâches terminées : grisés, en bas de chaque groupe dans une section repliée « Fermés (N) », et masqués par le filtre
+par défaut. La recherche les trouve.
+
+**Les sujets n'apparaissent que dans cet onglet**, pas dans le backlog de l'agenda.
+
 ### 5.2 Fiche d'un sujet
 
 Elle reprend les composants Markdown de l'éditeur de tâches.
 
-- Le titre, la description et les labels sont modifiables. Toute modification met le sujet ⏳ en attente.
+- Le titre et la description sont modifiables ; les labels sont affichés en lecture seule. Toute modification met le sujet ⏳ en attente.
 - *Fermer le sujet* / *Rouvrir*.
 - *Ouvrir dans GitLab*.
 - **Actions liées** : celles en cours d'abord, puis l'historique (faites ou annulées, avec leur date). Chacune affiche
@@ -209,7 +223,8 @@ Règles :
   Elle passe à ✔ quand la tâche récurrente elle-même est terminée.
 - **Les sous-tâches** d'une action liée ne sont pas publiées séparément.
 - **Notifications** : seule la création d'une note notifie les participants de l'issue, pas ses modifications.
-  `@userid` est celui du propriétaire du jeton, et GitLab ne notifie pas un utilisateur de ses propres actions.
+  `@userid` est l'identifiant configuré (§3) ; s'il s'agit du propriétaire du jeton, GitLab ne le notifie pas de ses
+  propres actions.
 
 ## 7. Synchronisation
 
@@ -224,8 +239,6 @@ Règles :
   - 3 secondes après une modification locale (debounce) ;
   - toutes les *N* minutes (5 par défaut) ;
   - sur *Synchroniser maintenant*.
-- **Android, première version** : la synchro tourne seulement quand l'app est ouverte. Une synchro périodique en
-  arrière-plan via WorkManager (au mieux toutes les 15 minutes) viendra dans une étape ultérieure.
 - **Un cycle** = envoyer l'outbox (§7.3), puis récupérer les changements de chaque projet (§7.2). L'envoi passe en
   premier pour que nos propres modifications ne reviennent pas comme des « changements distants ».
 
@@ -253,7 +266,7 @@ GET /projects/:id/issues?scope=all&state=all&updated_after=<curseur - 60 s>
 
 | Entrée de l'outbox | Appel |
 |---|---|
-| `create_issue` | `POST /projects/:id/issues` (title, description, labels) |
+| `create_issue` | `POST /projects/:id/issues` (title, description) |
 | `update_issue` | `PUT /projects/:id/issues/:iid` avec seulement les champs modifiés (`dirty`), et `state_event=close/reopen` pour l'état |
 | `upsert_note` | `POST` ou `PUT /projects/:id/issues/:iid/notes[/:note_id]` |
 | `delete_note` | `DELETE /projects/:id/issues/:iid/notes/:note_id` |
@@ -282,7 +295,6 @@ fusionne **champ par champ** en comparant trois versions : la base, la version l
 |---|---|
 | d'un seul côté | ce côté l'emporte |
 | des deux côtés : titre, état | la modification la plus récente l'emporte |
-| des deux côtés : labels | on fusionne les ensembles (ajouts et retraits des deux côtés) |
 | des deux côtés : description | **la version GitLab est conservée** ; la version locale va dans `conflict`, et le sujet prend le badge ⚠. L'utilisateur tranche depuis la fiche (§5.2). Aucun texte n'est perdu. |
 
 Les actions ne peuvent pas être en conflit : elles sont locales, et leurs notes n'appartiennent qu'à Overdue.
@@ -320,7 +332,6 @@ Si le jeton expire dans moins de 7 jours, l'indicateur passe en avertissement.
   |---|---|
   | Windows | Gestionnaire d'identification, chiffré avec DPAPI |
   | Linux | Secret Service (GNOME Keyring / KWallet), via libsecret |
-  | Android | Android Keystore |
 
   - La clé de stockage est `gitlab-token:<host>`.
   - **S'il n'y a pas de coffre disponible sous Linux** (pas de service Secret Service) : le jeton est gardé **en
@@ -334,6 +345,24 @@ Si le jeton expire dans moins de 7 jours, l'indicateur passe en avertissement.
 - **La date d'expiration** est lue via `GET /personal_access_tokens/self`. Un avertissement apparaît 7 jours avant.
 - *Supprimer le jeton* efface l'entrée du coffre et suspend la synchro.
 
+### 8.1 Certificats (instance avec une autorité interne)
+
+- **Confiance de base** : les autorités du système (magasin Windows, `/etc/ssl/certs` sous Linux). Si l'AC interne y
+  est déjà installée, il n'y a rien à faire.
+- **Import d'une AC** : *Paramètres → GitLab → Certificat d'autorité → Importer…* accepte un fichier PEM ou DER (AC
+  racine ou intermédiaire, ou la chaîne complète). Avant d'enregistrer, Overdue affiche le sujet, l'émetteur, la date
+  d'expiration et l'empreinte SHA-256, à confirmer.
+  - Le certificat est copié dans le dossier de données (`certs/<host>.pem`). Ce n'est pas un secret : il peut figurer
+    dans les sauvegardes.
+  - Il est ajouté aux autorités du système, sans les remplacer (`SecurityContext(withTrustedRoots: true)` puis
+    `setTrustedCertificatesBytes`), et uniquement pour les connexions vers cet hôte.
+  - Un serveur avec un certificat auto-signé se gère de la même façon, en important ce certificat.
+- **Échec TLS** : l'indicateur passe en erreur « Certificat du serveur non reconnu », avec un bouton *Importer le
+  certificat d'autorité…*. Overdue ne propose jamais d'ignorer l'erreur, et ne télécharge jamais le certificat
+  automatiquement depuis le serveur.
+- **Expiration** : un avertissement apparaît 30 jours avant l'expiration du certificat importé.
+- **Hors périmètre** : l'authentification par certificat client (mTLS).
+
 ## 9. Impact sur le principe « 100 % hors ligne »
 
 - **Le code réseau** est confiné dans un seul module (`lib/src/sync/gitlab/`), avec `dart:io HttpClient`, donc sans
@@ -341,11 +370,10 @@ Si le jeton expire dans moins de 7 jours, l'indicateur passe en avertissement.
 - **`test/privacy_test.dart` est réécrit** : il vérifie qu'aucun fichier en dehors de `lib/src/sync/gitlab/`
   n'utilise d'API réseau, et qu'aucune requête n'est faite sans projet configuré. Les interdictions sur l'analytics,
   le crash reporting, etc. sont conservées.
-- **Android** : la permission `INTERNET` doit être déclarée, car elle ne peut pas être accordée à la demande. Le test
-  du manifeste est adapté. Voir la question ouverte 6.
+- **Android** : non concerné. Le module de synchro n'est pas démarré sur Android, et le manifeste comme son test
+  restent inchangés.
 - **Le README** est mis à jour : « hors ligne par défaut, synchro GitLab optionnelle ; aucune autre requête réseau ».
-- **Nouvelle dépendance** : `flutter_secure_storage`. `workmanager` viendra plus tard, pour la synchro en
-  arrière-plan sur Android.
+- **Nouvelle dépendance** : `flutter_secure_storage`.
 
 ## 10. Sauvegardes et restauration
 
@@ -391,19 +419,20 @@ lib/src/ui/widgets/sync_indicator.dart
 | 2. Sujets en lecture | Schéma v6, import et récupération incrémentale, onglet *Sujets*, fiche en lecture seule, lien action → sujet (local), puce `#42` | Les issues apparaissent dans Overdue |
 | 3. Sujets en écriture | Outbox, création, modification, fermeture depuis Overdue, conflits, panneau de synchro | Synchro des sujets dans les deux sens |
 | 4. Actions publiées | Notes (§6), public/privé, menus *Terminer + fermer*, *Créer un sujet à partir de la tâche*, glisser un sujet sur un jour | Le plan complet de cette spec |
-| 5. Robustesse | Issues supprimées ou déplacées, restauration, expiration du jeton, synchro en arrière-plan sur Android | — |
+| 5. Robustesse | Issues supprimées ou déplacées, restauration, expiration du jeton | — |
 
-## 13. Questions ouvertes
+## 13. Décisions
 
-1. **Visibilité par défaut** d'une action liée : publique ou privée ? (Proposition : publique.)
-2. **Les sujets sans action** doivent-ils aussi apparaître dans le backlog de l'agenda, ou uniquement dans l'onglet
-   *Sujets* ? (Proposition : uniquement dans l'onglet, avec une option.)
-3. **Import des issues fermées** : tout l'historique, ou seulement les issues ouvertes plus celles fermées depuis
-   moins de N jours ?
-4. **Labels** : modifiables depuis Overdue, ou seulement affichés ? Et faut-il afficher les assignés, ou les
-   modifier ?
-5. **Langue et format exacts** de la note : `Action @userid : …`. Préfixe à personnaliser ?
-6. **Android** : la permission `INTERNET` devient obligatoire. Une seule version de l'app, ou deux variantes de build
-   (« hors ligne », sans la permission, et « GitLab ») ?
-7. **Certificat** : l'instance auto-hébergée utilise-t-elle une autorité de certification interne ? Si oui, il faudra
-   pouvoir importer le certificat de cette AC.
+| Sujet | Décision |
+|---|---|
+| Publication des actions | Option A : une note par action, modifiée en place |
+| Visibilité par défaut d'une action liée | Publique (privée au choix, action par action) |
+| Sujets sans action | Uniquement dans l'onglet *Sujets* |
+| Issues fermées | Toutes importées, rangées comme des tâches fermées |
+| Labels | Affichés seulement (lecture seule) |
+| Format de la note | `Action @userid : …`, avec `userid` configurable |
+| Issues fermées dans GitLab avec des actions ouvertes | Actions conservées, avec un badge |
+| Projets Overdue / projets GitLab | Indépendants |
+| Instance | Auto-hébergée, jeton personnel, AC interne gérée (§8.1) |
+| Activation | Dès qu'un projet est configuré |
+| Plateformes | Windows et Linux ; Android non maintenu, sans synchro |
